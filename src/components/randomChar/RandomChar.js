@@ -2,6 +2,7 @@ import { Component } from 'react';
 import Spinner from '../spinner/Spinner';
 import ErrorMessage from '../errorMessage/ErrorMessage';
 import MarvelService from '../../services/MarvelService';
+import imageNotAvailable from '../../resources/img/image_not_available.jpg'
 
 import './randomChar.scss';
 import mjolnir from '../../resources/img/mjolnir.png';
@@ -88,7 +89,12 @@ const View = ({ char }) => {
     const { name, description, thumbnail, homepage, wiki } = char;
     return (
         <div className="randomchar__block">
-            <img src={thumbnail} alt="Random character" className="randomchar__img" />
+            <img src={thumbnail} alt="Random character" className="randomchar__img"
+                onError={(e) => {
+                    e.target.style.objectFit = 'contain';
+                    e.target.src = imageNotAvailable;
+                }}
+            />
             <div className="randomchar__info">
                 <p className="randomchar__name">{name}</p>
                 <p className="randomchar__descr">

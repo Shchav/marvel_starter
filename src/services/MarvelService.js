@@ -14,8 +14,8 @@ class MarvelService {
         return await res.json();
     }
 
-    getAllCharacters = async () => {
-        const res = await this.getResource(`${this._apiBase}characters?&limit=9&${this._apiKey}`);
+    getAllCharacters = async (limit) => {
+        const res = await this.getResource(`${this._apiBase}characters?&limit=${limit}&${this._apiKey}`);
         return res.data.results.map(this._transformCharacter);
     }
 
@@ -26,6 +26,7 @@ class MarvelService {
 
     _transformCharacter = (char) => {
         return {
+            id: char.id,
             name: char.name,
             description: char.description,
             thumbnail: char.thumbnail.path + '.' +
