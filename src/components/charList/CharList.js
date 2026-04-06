@@ -44,13 +44,14 @@ class CharList extends Component {
     }
 
     View = () => {
-        return this.state.charList.map((char, index) => {
-            const { id, name, thumbnail } = char;
+        return this.state.charList.map((item, index) => {
+            const { id, name, thumbnail } = item;
             const { indexCharSelected } = this.state;
             const selectedClass = indexCharSelected == index ? 'char__item_selected' : null;
             return (
                 <li
                     key={id}
+                    onClick={() => this.props.onCharSelected(id)}
                     className={"char__item " + selectedClass}
                 >
                     <img src={thumbnail} alt={name}
