@@ -10,9 +10,12 @@ class CharList extends Component {
     state = {
         charList: [],
         indexCharSelected: 1,
-        limitChars: 9,
+        // limitChars: 9,
         loading: true,
-        error: false
+        error: false,
+        newItemLoading: false,
+        offset: 0,
+        charEnded: false
     }
 
     marvelService = new MarvelService();
@@ -21,19 +24,40 @@ class CharList extends Component {
         this.updateCharList();
     }
 
-    updateCharList = () => {
-        const { limitChars } = this.state;
+    // onRequest = (offset) => {
+    //     this.marvelService
+    //         .getAllCharacters(limitChars)
+    //         .then(this.onCharListLoaded)
+    //         .catch(this.onError);
+    // }
+
+    onCharListLoading = () => {
+        this.setState({
+            newItemLoading: true
+        })
+    }
+
+    updateCharList = (offset) => {
+        // const { limitChars } = this.state;
+        this.onCharListLoading();
         this.marvelService
-            .getAllCharacters(limitChars)
+            .getAllCharacters(offset)
             .then(this.onCharListLoaded)
             .catch(this.onError);
     }
 
-    onCharListLoaded = (charList) => {
-        this.setState({
-            charList,
-            loading: false
-        });
+    onCharListLoaded = (newCharList) => {
+        let ended = false;
+        if (newCharList.length < 3) {
+            ended = true;
+        }
+        this.setState(({ offset, charList }) => ({
+            charList: [...charList, ...newCharList],
+            loading: false,
+            newItemLoading: false,
+            offset: offset + 3,
+            charEnded: ended
+        }));
     }
 
     onError = () => {
@@ -67,7 +91,7 @@ class CharList extends Component {
     }
 
     render() {
-        const { loading, error } = this.state;
+        const { loading, error, offset, newItemLoading, charEnded } = this.state;
 
         const errorMessage = error ? <ErrorMessage /> : null;
         const spinner = loading ? <Spinner /> : null;
@@ -80,7 +104,12 @@ class CharList extends Component {
                     {spinner}
                     {content}
                 </ul>
-                <button className="button button__main button__long">
+                <button
+                    className="button button__main button__long"
+                    disabled={newItemLoading}
+                    style={{ 'display': charEnded ? 'none' : 'block' }}
+                    onClick={() => this.updateCharList(offset)}
+                >
                     <div className="inner">load more</div>
                 </button>
             </div>
